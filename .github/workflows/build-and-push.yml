@@ -1,0 +1,56 @@
+name: Build and Push to Docker Hub
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+env:
+  DOCKERHUB_USER: backbokri
+
+jobs:
+
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push IdentityProvider
+        uses: docker/build-push-action@v5
+        with:
+          context: ./IdentityProvider
+          file: ./IdentityProvider/Dockerfile
+          push: true
+          tags: |
+            ${{ env.DOCKERHUB_USER }}/identityprovider:latest
+            ${{ env.DOCKERHUB_USER }}/identityprovider:${{ github.run_number }}
+
+      - name: Build and push GestionClubs
+        uses: docker/build-push-action@v5
+        with:
+          context: ./GestionClubs
+          file: ./GestionClubs/GestionClubs/Dockerfile
+          push: true
+          tags: |
+            ${{ env.DOCKERHUB_USER }}/gestionclubs:latest
+            ${{ env.DOCKERHUB_USER }}/gestionclubs:${{ github.run_number }}
+
+      - name: Build and push Chatbot
+        uses: docker/build-push-action@v5
+        with:
+          context: ./ChatbotService/Chatbot
+          file: ./ChatbotService/Chatbot/Dockerfile
+          push: true
+          tags: |
+            ${{ env.DOCKERHUB_USER }}/chatbot:latest
+            ${{ env.DOCKERHUB_USER }}/chatbot:${{ github.run_number }}
